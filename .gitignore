@@ -1,0 +1,28 @@
+# Secrets - never commit these
+.env
+.env.*
+!.env.example
+config.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Telegram session files and logs
+*.session
+*.session-journal
+log.txt
+.restartmsg
+
+# Node / build output
+node_modules/
+frontend/dist/
+static/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+Mediainfo/

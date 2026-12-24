@@ -1,0 +1,75 @@
+# Render Blueprint. Docker is used because the build needs both Node (React)
+# and Python (FastAPI + Telegram bot); see the Dockerfile.
+#
+# Values marked `sync: false` are secrets or per-deployment settings: Render
+# asks for them in the dashboard when the Blueprint is first applied. NEVER
+# commit real values here or in a .env file.
+services:
+  - type: web
+    name: fyvio-unified
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    autoDeploy: true
+    # One instance only: the Telegram client and the in-memory stream state
+    # cannot be shared between instances.
+    envVars:
+      # --- Telegram bot (required) ---
+      - key: API_ID
+        sync: false
+      - key: API_HASH
+        sync: false
+      - key: BOT_TOKEN
+        sync: false
+      - key: OWNER_ID
+        sync: false
+      - key: AUTH_CHANNEL        # comma-separated channel ids, e.g. -1001234567890
+        sync: false
+      # Optional second channel just for the bot's warnings and errors (not for files).
+      # The bot must be an admin there. Leave it empty to skip.
+      - key: LOG_CHANNEL         # channel id (e.g. -1009876543210) or @username
+        sync: false
+      - key: LOG_CHANNEL_LEVEL   # WARNING (default), ERROR (errors only) or INFO
+        value: "WARNING"
+
+      # --- Database (required) ---
+      - key: DATABASE            # MongoDB connection string
+        sync: false
+
+      # --- Metadata / behaviour ---
+      - key: TMDB_API
+        sync: false
+      - key: MULTI_CLIENT
+        value: "False"
+      - key: USE_CAPTION        # True = name files by caption, False = by file name
+        value: "False"
+
+      # --- Login: Google reCAPTCHA v2 (checkbox) ---
+      # Create keys at https://www.google.com/recaptcha/admin (type: v2,
+      # "I'm not a robot" checkbox) and add your Render domain.
+      - key: RECAPTCHA_SITE_KEY
+        sync: false
+      - key: RECAPTCHA_SECRET_KEY
+        sync: false
+      # Random value that signs the login cookie; generated once by Render.
+      - key: SESSION_SECRET
+        generateValue: true
+      # Public Firebase Web API key (the `apiKey` in frontend/src/firebase.jsx).
+      - key: FIREBASE_API_KEY
+        sync: false
+      - key: FIREBASE_PROJECT_ID  # `projectId` in frontend/src/firebase.jsx
+        sync: false
+
+      # --- Frontend build settings (baked into the public JS bundle) ---
+      # Passed to the Docker build as build args; see the ARGs in the Dockerfile.
+      # VITE_BASE_URL is intentionally NOT set: the site and API share an origin.
+      # The site name (Fyvio) and Telegram channel link are written in
+      # frontend/src/siteConfig.js, and the bot's username is read from the
+      # running bot (BOT_TOKEN), so none of those need a setting here.
+      - key: VITE_API_URL
+        sync: false
+      - key: VITE_API_KEY
+        sync: false
+      - key: VITE_SHORTNER_TIME
+        sync: false
