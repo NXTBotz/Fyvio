@@ -1,6 +1,6 @@
 {
   "name": "fyvio-unified",
-  "version": "1.0.0",
+  "version": "2.0.4",
   "description": "Unified Fyvio frontend and backend for Render deployment",
   "scripts": {
     "install-frontend": "cd frontend && npm install",
@@ -14,5 +14,5 @@
   },
   "keywords": ["fyvio", "streaming", "movies", "series", "react", "fastapi"],
   "author": "Fyvio Team",
-  "license": "MIT"
+  "license": "GPLv3"
 }
